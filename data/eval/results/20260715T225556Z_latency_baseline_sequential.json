@@ -1,0 +1,278 @@
+{
+  "summary": {
+    "semantic_search_ms": {
+      "mean": 257.1,
+      "median": 197.3,
+      "p90": 402.5,
+      "max": 620.3,
+      "min": 156.6
+    },
+    "bm25_search_ms": {
+      "mean": 367.7,
+      "median": 361.8,
+      "p90": 527.9,
+      "max": 597.4,
+      "min": 191.8
+    },
+    "rrf_merge_ms": {
+      "mean": 0.1,
+      "median": 0.1,
+      "p90": 0.2,
+      "max": 0.4,
+      "min": 0.0
+    },
+    "rerank_ms": {
+      "mean": 1693.9,
+      "median": 1680.2,
+      "p90": 1923.5,
+      "max": 1993.6,
+      "min": 1472.6
+    },
+    "total_ms": {
+      "mean": 2319.0,
+      "median": 2278.7,
+      "p90": 2659.5,
+      "max": 2866.8,
+      "min": 1974.0
+    },
+    "llm_call_ms": {
+      "mean": 2432.1,
+      "median": 1786.7,
+      "p90": 4701.3,
+      "max": 6788.5,
+      "min": 446.2
+    },
+    "end_to_end_ms": {
+      "mean": 4751.3,
+      "median": 4050.0,
+      "p90": 6960.3,
+      "max": 9077.6,
+      "min": 2524.9
+    },
+    "n_queries": 20,
+    "label": "baseline_sequential",
+    "timestamp": "2026-07-15T22:55:56.324011+00:00"
+  },
+  "rows": [
+    {
+      "semantic_search_ms": 620.3245000215247,
+      "bm25_search_ms": 322.6366669405252,
+      "rrf_merge_ms": 0.029542017728090286,
+      "rerank_ms": 1923.5049999551848,
+      "total_ms": 2866.784290992655,
+      "n_candidates_reranked": 35,
+      "type": "factual",
+      "llm_call_ms": 3147.822833037935,
+      "end_to_end_ms": 6014.813082991168
+    },
+    {
+      "semantic_search_ms": 402.45008294004947,
+      "bm25_search_ms": 418.2427909690887,
+      "rrf_merge_ms": 0.19749999046325684,
+      "rerank_ms": 1835.151959094219,
+      "total_ms": 2656.1461669625714,
+      "n_candidates_reranked": 40,
+      "type": "factual",
+      "llm_call_ms": 3289.8445000173524,
+      "end_to_end_ms": 5946.190292015672
+    },
+    {
+      "semantic_search_ms": 344.45037494879216,
+      "bm25_search_ms": 597.4011659855023,
+      "rrf_merge_ms": 0.18458301201462746,
+      "rerank_ms": 1717.3812499968335,
+      "total_ms": 2659.4804170308635,
+      "n_candidates_reranked": 37,
+      "type": "factual",
+      "llm_call_ms": 2669.6424171095714,
+      "end_to_end_ms": 5329.2868750868365
+    },
+    {
+      "semantic_search_ms": 320.0920840026811,
+      "bm25_search_ms": 408.84137502871454,
+      "rrf_merge_ms": 0.052208080887794495,
+      "rerank_ms": 1529.897499945946,
+      "total_ms": 2258.937624981627,
+      "n_candidates_reranked": 32,
+      "type": "factual",
+      "llm_call_ms": 4701.256833970547,
+      "end_to_end_ms": 6960.277167032473
+    },
+    {
+      "semantic_search_ms": 311.61620805505663,
+      "bm25_search_ms": 334.1347500681877,
+      "rrf_merge_ms": 0.07758301217108965,
+      "rerank_ms": 1642.9772500414401,
+      "total_ms": 2288.892582990229,
+      "n_candidates_reranked": 32,
+      "type": "factual",
+      "llm_call_ms": 6788.517000037245,
+      "end_to_end_ms": 9077.554249903187
+    },
+    {
+      "semantic_search_ms": 276.419417001307,
+      "bm25_search_ms": 404.726583044976,
+      "rrf_merge_ms": 0.08775002788752317,
+      "rerank_ms": 1613.5422920342535,
+      "total_ms": 2294.8506670072675,
+      "n_candidates_reranked": 34,
+      "type": "factual",
+      "llm_call_ms": 1525.7278330391273,
+      "end_to_end_ms": 3820.6907090498134
+    },
+    {
+      "semantic_search_ms": 197.2036660881713,
+      "bm25_search_ms": 364.2551669618115,
+      "rrf_merge_ms": 0.14300004113465548,
+      "rerank_ms": 1531.557708978653,
+      "total_ms": 2093.2207090081647,
+      "n_candidates_reranked": 32,
+      "type": "factual",
+      "llm_call_ms": 1388.7030000332743,
+      "end_to_end_ms": 3482.015874935314
+    },
+    {
+      "semantic_search_ms": 174.41783391404897,
+      "bm25_search_ms": 323.9624999696389,
+      "rrf_merge_ms": 0.10054092854261398,
+      "rerank_ms": 1730.940124951303,
+      "total_ms": 2229.4696669559926,
+      "n_candidates_reranked": 38,
+      "type": "factual",
+      "llm_call_ms": 4147.451541968621,
+      "end_to_end_ms": 6377.175499917939
+    },
+    {
+      "semantic_search_ms": 302.3641669424251,
+      "bm25_search_ms": 359.2164170695469,
+      "rrf_merge_ms": 0.08795899339020252,
+      "rerank_ms": 1474.5206669904292,
+      "total_ms": 2136.266167042777,
+      "n_candidates_reranked": 30,
+      "type": "factual",
+      "llm_call_ms": 1151.2552079511806,
+      "end_to_end_ms": 3287.6380409579724
+    },
+    {
+      "semantic_search_ms": 170.22541700862348,
+      "bm25_search_ms": 364.23245805781335,
+      "rrf_merge_ms": 0.15920901205390692,
+      "rerank_ms": 1816.1868340102956,
+      "total_ms": 2350.86283297278,
+      "n_candidates_reranked": 37,
+      "type": "factual",
+      "llm_call_ms": 1296.009499928914,
+      "end_to_end_ms": 3646.9674999825656
+    },
+    {
+      "semantic_search_ms": 168.06645900942385,
+      "bm25_search_ms": 416.2464999826625,
+      "rrf_merge_ms": 0.13516703620553017,
+      "rerank_ms": 1740.3672080254182,
+      "total_ms": 2324.8967920662835,
+      "n_candidates_reranked": 38,
+      "type": "factual",
+      "llm_call_ms": 1469.3308749701828,
+      "end_to_end_ms": 3794.5893749129027
+    },
+    {
+      "semantic_search_ms": 169.79608300607651,
+      "bm25_search_ms": 365.24612503126264,
+      "rrf_merge_ms": 0.3547499654814601,
+      "rerank_ms": 1993.6305419541895,
+      "total_ms": 2529.1074169799685,
+      "n_candidates_reranked": 39,
+      "type": "factual",
+      "llm_call_ms": 3992.127208970487,
+      "end_to_end_ms": 6521.345415967517
+    },
+    {
+      "semantic_search_ms": 288.65616593975574,
+      "bm25_search_ms": 526.8773749703541,
+      "rrf_merge_ms": 0.14683394692838192,
+      "rerank_ms": 1472.6139579433948,
+      "total_ms": 2288.443334051408,
+      "n_candidates_reranked": 30,
+      "type": "factual",
+      "llm_call_ms": 4189.455833053216,
+      "end_to_end_ms": 6478.181749931537
+    },
+    {
+      "semantic_search_ms": 334.08233302179724,
+      "bm25_search_ms": 359.4075409928337,
+      "rrf_merge_ms": 0.18416706006973982,
+      "rerank_ms": 1886.2870000302792,
+      "total_ms": 2580.038749962114,
+      "n_candidates_reranked": 38,
+      "type": "factual",
+      "llm_call_ms": 2700.727374991402,
+      "end_to_end_ms": 5280.854083946906
+    },
+    {
+      "semantic_search_ms": 156.56079107429832,
+      "bm25_search_ms": 527.9247500002384,
+      "rrf_merge_ms": 0.07079099304974079,
+      "rerank_ms": 1573.0028749676421,
+      "total_ms": 2257.6274590101093,
+      "n_candidates_reranked": 30,
+      "type": "factual",
+      "llm_call_ms": 1985.1545830024406,
+      "end_to_end_ms": 4242.915834067389
+    },
+    {
+      "semantic_search_ms": 192.93029105756432,
+      "bm25_search_ms": 281.3249579630792,
+      "rrf_merge_ms": 0.1587909646332264,
+      "rerank_ms": 1794.3382919766009,
+      "total_ms": 2268.8654579687864,
+      "n_candidates_reranked": 39,
+      "type": "factual",
+      "llm_call_ms": 1588.1520000984892,
+      "end_to_end_ms": 3857.1714169811457
+    },
+    {
+      "semantic_search_ms": 197.40858301520348,
+      "bm25_search_ms": 298.7667500274256,
+      "rrf_merge_ms": 0.18900004215538502,
+      "rerank_ms": 1625.4527919227257,
+      "total_ms": 2121.8889580341056,
+      "n_candidates_reranked": 36,
+      "type": "unanswerable",
+      "llm_call_ms": 573.5370829934254,
+      "end_to_end_ms": 2695.5203330144286
+    },
+    {
+      "semantic_search_ms": 188.21066699456424,
+      "bm25_search_ms": 200.52554202266037,
+      "rrf_merge_ms": 0.11866702698171139,
+      "rerank_ms": 1733.5759999696165,
+      "total_ms": 2122.49758397229,
+      "n_candidates_reranked": 40,
+      "type": "unanswerable",
+      "llm_call_ms": 845.7871250575408,
+      "end_to_end_ms": 2968.489332939498
+    },
+    {
+      "semantic_search_ms": 158.34162500686944,
+      "bm25_search_ms": 191.76045898348093,
+      "rrf_merge_ms": 0.11741707567125559,
+      "rerank_ms": 1623.6959580564871,
+      "total_ms": 1973.9810830214992,
+      "n_candidates_reranked": 36,
+      "type": "unanswerable",
+      "llm_call_ms": 745.7375000230968,
+      "end_to_end_ms": 2719.8090830352157
+    },
+    {
+      "semantic_search_ms": 168.8949998933822,
+      "bm25_search_ms": 289.1731249401346,
+      "rrf_merge_ms": 0.10458403266966343,
+      "rerank_ms": 1620.2982920221984,
+      "total_ms": 2078.551125014201,
+      "n_candidates_reranked": 36,
+      "type": "unanswerable",
+      "llm_call_ms": 446.2112910114229,
+      "end_to_end_ms": 2524.856625008397
+    }
+  ]
+}

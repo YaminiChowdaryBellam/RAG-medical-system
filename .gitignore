@@ -1,0 +1,62 @@
+# Virtual environment
+venv/
+.venv/
+env/
+ENV/
+
+# Large model cache
+*.bin
+*.safetensors
+
+# Qdrant local storage (large, rebuilt from chunks.jsonl)
+data/qdrant_storage/
+
+# StatPearls raw JSONs (re-fetchable via fetch_statpearls.py)
+data/statpearls/
+
+# Chunks — large (500MB+), fully regenerated from data/statpearls/ via
+# chunk_statpearls.py. Never commit this; GitHub hard-rejects files >100MB
+# and it changes on every chunking-strategy experiment anyway.
+data/chunks.jsonl
+
+# Interview-prep material — not part of the shipped project, kept local only
+PROGRESS.md
+RAG_Interview_Pitch.docx
+RAG_Healthcare_Interview_QA.docx
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.coverage
+.pytest_cache/
+*.egg-info/
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# Database
+*.db
+*.sqlite3
+
+# Temporary files
+*.tmp
+*.swp
+
+# Backup of pre-fresh-repo git history (2026-07-16 cleanup)
+.git-old-backup-*/
