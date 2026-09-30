@@ -63,7 +63,7 @@ The obvious approach — index each chapter's ~250-word PubMed abstract — turn
 
 ## Why section-aware parent-child chunking
 
-Corpus analysis showed StatPearls sections are highly uneven — 29.5% under 100 words, 11.3% over 512 words. A blind fixed-word-count chunker cuts mid-sentence and mixes unrelated sections into one embedding vector. This system chunks by section instead: small sections merge forward into a neighbor, oversized sections split into overlapping windows, and every chunk carries both a small, focused `text` field (what gets embedded and searched) and a fuller `parent_text` field (what the LLM actually reads at generation time, bounded so an oversized section never floods the prompt).
+Corpus analysis showed StatPearls sections are highly uneven — 29.5% under 100 words, 17.8% over the 384-word chunk-size ceiling. A blind fixed-word-count chunker cuts mid-sentence and mixes unrelated sections into one embedding vector. This system chunks by section instead: small sections merge forward into a neighbor, oversized sections split into overlapping windows, and every chunk carries both a small, focused `text` field (what gets embedded and searched) and a fuller `parent_text` field (what the LLM actually reads at generation time, bounded so an oversized section never floods the prompt).
 
 **Measured impact** — same retriever, same generator, same prompt, only the chunking strategy changed:
 

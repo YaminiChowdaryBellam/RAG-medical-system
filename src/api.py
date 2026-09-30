@@ -72,6 +72,20 @@ class AskRequest(BaseModel):
 
 
 class SourceDoc(BaseModel):
+    citation_number: int = Field(
+        ...,
+        description="Matches the [N] inline citation in `answer` — this entry IS [N], "
+                    "not merely the (N-1)th item in this list. Use this field rather "
+                    "than array position to connect an inline citation back to its source.",
+    )
+    cited: bool = Field(
+        ...,
+        description="True if `answer` actually contains an inline [N] citation for this "
+                    "source. False means this document was retrieved and passed the "
+                    "groundedness gate, but the model didn't end up drawing a claim from "
+                    "it — it's included for transparency about what was retrieved, not "
+                    "because it backs something stated in the answer.",
+    )
     title:       str
     pmid:        str
     nbk_id:      str
@@ -184,6 +198,24 @@ def remap_citations(answer: str, chunks: list[dict], deduped_sources: list[dict]
     return re.sub(r"\[(\d+)\]", _replace, answer)
 
 
+def build_source_docs(deduped_sources: list[dict], answer: str) -> list["SourceDoc"]:
+    """
+    Attach the two fields the raw `sources` list can't carry on its own:
+    citation_number (1-indexed position in THIS list — guaranteed by
+    remap_citations() to equal the [N] this source is cited as, so a
+    consumer never has to infer it from array position) and cited
+    (whether `answer`, post-remap, actually contains that [N] — some
+    retrieved, groundedness-gate-passing sources never end up backing a
+    claim the model chose to make, and this makes that visible instead of
+    silently indistinguishable from an actually-cited source).
+    """
+    cited_numbers = {int(n) for n in re.findall(r"\[(\d+)\]", answer)}
+    return [
+        SourceDoc(citation_number=i + 1, cited=(i + 1) in cited_numbers, **s)
+        for i, s in enumerate(deduped_sources)
+    ]
+
+
 class HealthResponse(BaseModel):
     status:         str
     chunks_indexed: int
@@ -264,7 +296,7 @@ async def ask(request: Request, body: AskRequest):
     return AskResponse(
         question=question,
         answer=answer,
-        sources=[SourceDoc(**s) for s in sources],
+        sources=build_source_docs(sources, answer),
         chunks_used=chunks_used,
         model=result["model"],
         cached=result["cached"],
