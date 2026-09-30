@@ -1,0 +1,46 @@
+# What gets uploaded to Cloud Build as the build context.
+#
+# This file has to exist. Without it, `gcloud builds submit` derives the
+# upload set from .gitignore — which deliberately excludes data/chunks.jsonl
+# (523MB, regenerable) — and the build then fails at
+# `COPY data/chunks.jsonl`, because the corpus never made it into the
+# context. The image genuinely needs the corpus baked in: it's what BM25
+# indexes at build time and what the retriever reads at startup.
+#
+# Keep this in sync with .dockerignore. The difference between the two is
+# only that .dockerignore filters what the daemon sees, while this filters
+# what gets uploaded over the network in the first place.
+
+.git/
+.git-old-backup-*/
+
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.pyc
+*.pyo
+
+notebooks/
+.vscode/
+
+# Large, re-derivable, and not needed by the image: raw chapter JSONs
+# (chunks.jsonl is built from them), the local Qdrant store (production
+# uses Qdrant Cloud), and eval inputs/results (the harness runs locally).
+data/statpearls/
+data/qdrant_storage/
+data/eval/
+
+# Built inside the image by `retrieval.py --build-cache`, so there's no
+# reason to ship ~190MB of it up as context.
+data/bm25_index.pkl
+data/bm25_index.pkl.tmp
+
+# Docs and interview material — not part of the runtime image.
+*.md
+*.docx
+
+# Secrets are injected as runtime environment variables, never baked in.
+.env
+.env.*
