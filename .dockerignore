@@ -6,6 +6,9 @@ __pycache__/
 notebooks/
 data/statpearls/
 data/qdrant_storage/
+# Built inside the image by `retrieval.py --build-cache`, so there's no need
+# to ship ~190MB of it up as build context.
+data/bm25_index.pkl
 data/eval/
 *.md
 *.docx

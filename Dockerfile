@@ -35,6 +35,25 @@ from sentence_transformers import SentenceTransformer, CrossEncoder; \
 SentenceTransformer('NeuML/pubmedbert-base-embeddings'); \
 CrossEncoder('BAAI/bge-reranker-base')"
 
+# Use the weights cached above and never call the HuggingFace Hub at runtime.
+# Without this, sentence-transformers still issues a HEAD request per model to
+# check for updates even on a warm cache — and when the Hub rate-limits that
+# request (HTTP 429), its retry backoff (~277s) outlives the Cloud Run request
+# timeout and the container never reaches a ready state. Observed in
+# production on 2026-09-30: every cold start failed with 503 until this was
+# set. MUST come after the pre-download above, or the build has nothing to
+# download from.
+ENV HF_HUB_OFFLINE=1
+ENV HF_HUB_DISABLE_TELEMETRY=1
+
+# Prebuild the BM25 index at BUILD time, for exactly the same reason as the
+# model weights: building it from the 523MB corpus is ~40s of CPU on Cloud
+# Run's vCPUs, and scale-to-zero makes that a cost on every cold start rather
+# than a one-off. Unpickling the prebuilt index is a disk read instead
+# (~1.4s local). This has to be baked into the image — a cache written at
+# runtime is discarded when the instance scales to zero.
+RUN python3 src/retrieval.py --build-cache
+
 # Expose FastAPI port (default for local/docker-compose; Cloud Run overrides
 # via $PORT at runtime, honored below)
 EXPOSE 8000

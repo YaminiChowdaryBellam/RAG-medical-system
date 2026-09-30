@@ -19,6 +19,12 @@ data/statpearls/
 # and it changes on every chunking-strategy experiment anyway.
 data/chunks.jsonl
 
+# Prebuilt BM25 index (~190MB) — a pure derivative of chunks.jsonl, rebuilt
+# on demand by `python src/retrieval.py --build-cache` and baked into the
+# Docker image at build time. Never commit it.
+data/bm25_index.pkl
+data/bm25_index.pkl.tmp
+
 # Interview-prep material — not part of the shipped project, kept local only
 PROGRESS.md
 RAG_Interview_Pitch.docx

@@ -16,6 +16,8 @@ Flow:
 
 import json
 import os
+import pickle
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -28,7 +30,14 @@ os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
 CHUNKS_FILE     = Path(__file__).resolve().parent.parent / "data" / "chunks.jsonl"
 QDRANT_PATH     = Path(__file__).resolve().parent.parent / "data" / "qdrant_storage"
+BM25_CACHE_FILE = Path(__file__).resolve().parent.parent / "data" / "bm25_index.pkl"
 COLLECTION_NAME = "medical_docs"
+
+# Bump this whenever tokenize() changes. It's part of the BM25 cache
+# fingerprint because a cached index built by a different tokenizer is
+# silently wrong rather than obviously broken — query tokens simply stop
+# matching indexed tokens and recall quietly degrades, with no error.
+TOKENIZER_VERSION = 2
 
 # Three ways to reach Qdrant, tried in this order:
 #   1. QDRANT_URL set   → managed Qdrant Cloud (HTTPS + API key)
@@ -54,10 +63,102 @@ def load_chunks() -> list[dict]:
     return chunks
 
 
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+
+
+def tokenize(text: str) -> list[str]:
+    """
+    Lowercase and split on anything non-alphanumeric.
+
+    This must be the ONLY tokenizer BM25 uses — the same function has to run
+    over indexed chunk text and over the incoming query, or the two sides
+    stop matching. The previous implementation was `text.lower().split()`,
+    which left punctuation welded to words: 17% of corpus tokens came out as
+    'hand,', 'foot,', 'disease:' and could never match a clean query token
+    ('hand', 'foot', 'disease'). Measured effect — the query "treatment for
+    hand foot and mouth disease" matched its own chapter's
+    Treatment / Management section on only `treatment` and `mouth` (plus the
+    stopwords `for`/`and`), so the correct chunk lost the ranking to
+    unrelated chapters (Cleft Hand, Polydactyly) that happened to use those
+    words cleanly mid-sentence, and the pipeline refused a question the
+    corpus could answer.
+
+    Stopwords are deliberately NOT removed: BM25's IDF term already
+    down-weights corpus-wide words like "the"/"and", and rank_bm25 floors
+    negative IDF, so a hand-maintained stoplist adds a tuning knob and a
+    medical-vocabulary risk ("a" in "vitamin a") for no measured gain. If
+    that changes, it belongs here behind a TOKENIZER_VERSION bump.
+    """
+    return _TOKEN_RE.findall(text.lower())
+
+
 def build_bm25_index(chunks: list[dict]) -> BM25Okapi:
     """Tokenize all chunk texts and build a BM25 index."""
-    tokenized = [c["text"].lower().split() for c in chunks]
-    return BM25Okapi(tokenized)
+    return BM25Okapi([tokenize(c["text"]) for c in chunks])
+
+
+def _corpus_fingerprint() -> dict:
+    """
+    Identity of the inputs a cached BM25 index depends on. Size + mtime
+    rather than a content hash: hashing 523MB on every startup would cost
+    more than it saves, and within one image build (or one local corpus)
+    size+mtime changing means the corpus changed. TOKENIZER_VERSION is in
+    here because the tokenizer is just as much an input as the file.
+    """
+    st = CHUNKS_FILE.stat()
+    return {
+        "size":              st.st_size,
+        "mtime_ns":          st.st_mtime_ns,
+        "n_chunks":          None,   # filled in by the caller, which has them loaded
+        "tokenizer_version": TOKENIZER_VERSION,
+    }
+
+
+def load_or_build_bm25(
+    chunks: list[dict],
+    cache_file: Path = BM25_CACHE_FILE,
+    write_cache: bool = True,
+) -> tuple[BM25Okapi, str]:
+    """
+    Return (index, source) where source is "cache" or "built".
+
+    Building the index is the single most expensive step in API startup —
+    ~4s locally but ~40s on Cloud Run's slower vCPUs, on every scale-to-zero
+    cold start. Unpickling a prebuilt index replaces that CPU work with a
+    disk read. The cache is only trusted when its fingerprint matches the
+    current corpus AND tokenizer; on any mismatch, unreadable file, or
+    unpickling error it silently falls back to building, so a stale or
+    corrupt cache degrades startup time rather than correctness.
+
+    For this to help a Cloud Run cold start the cache must be baked into the
+    image at build time (see the Dockerfile) — a container written at
+    runtime is discarded when the instance scales to zero.
+    """
+    fingerprint = _corpus_fingerprint()
+    fingerprint["n_chunks"] = len(chunks)
+
+    if cache_file.exists():
+        try:
+            with cache_file.open("rb") as f:
+                cached = pickle.load(f)
+            if cached.get("fingerprint") == fingerprint:
+                return cached["bm25"], "cache"
+            print("  BM25 cache ignored — corpus or tokenizer changed since it was built")
+        except Exception as e:
+            print(f"  BM25 cache unreadable ({type(e).__name__}: {e}) — rebuilding")
+
+    bm25 = build_bm25_index(chunks)
+
+    if write_cache:
+        try:
+            tmp = cache_file.with_suffix(".pkl.tmp")
+            with tmp.open("wb") as f:
+                pickle.dump({"fingerprint": fingerprint, "bm25": bm25}, f, protocol=5)
+            tmp.replace(cache_file)   # atomic — never leave a half-written cache behind
+        except Exception as e:
+            print(f"  could not write BM25 cache ({type(e).__name__}: {e}) — continuing")
+
+    return bm25, "built"
 
 
 def reciprocal_rank_fusion(
@@ -115,7 +216,8 @@ class MedicalRetriever:
         print("Loading BM25 index...")
         self.chunks = load_chunks()
         self.chunk_map = {c["chunk_id"]: c for c in self.chunks}
-        self.bm25 = build_bm25_index(self.chunks)
+        self.bm25, bm25_source = load_or_build_bm25(self.chunks)
+        print(f"  BM25 index from {bm25_source}")
         self.chunk_ids = [c["chunk_id"] for c in self.chunks]
         self.last_timings: dict[str, float] = {}
         # Reused across calls — semantic_search (Qdrant network call) and
@@ -143,7 +245,7 @@ class MedicalRetriever:
 
     def bm25_search(self, query: str) -> list[tuple[str, float]]:
         """Keyword search using BM25 — good for exact medical terms."""
-        tokens = query.lower().split()
+        tokens = tokenize(query)   # same tokenizer the index was built with
         scores = self.bm25.get_scores(tokens)
 
         # Get top-K indices sorted by score
@@ -226,6 +328,26 @@ class MedicalRetriever:
 
 # ── Quick test ────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Retrieval smoke test / BM25 cache builder")
+    ap.add_argument("--build-cache", action="store_true",
+                    help="Build data/bm25_index.pkl and exit. Touches neither Qdrant nor "
+                         "the embedding models, so it runs at Docker build time where no "
+                         "credentials exist yet.")
+    cli_args = ap.parse_args()
+
+    if cli_args.build_cache:
+        t0 = time.perf_counter()
+        chunks = load_chunks()
+        print(f"Loaded {len(chunks)} chunks in {time.perf_counter() - t0:.1f}s")
+        t0 = time.perf_counter()
+        _, source = load_or_build_bm25(chunks)
+        size_mb = BM25_CACHE_FILE.stat().st_size / 1e6 if BM25_CACHE_FILE.exists() else 0
+        print(f"BM25 index from {source} in {time.perf_counter() - t0:.1f}s "
+              f"-> {BM25_CACHE_FILE} ({size_mb:.0f} MB)")
+        raise SystemExit(0)
+
     retriever = MedicalRetriever()
 
     test_queries = [
